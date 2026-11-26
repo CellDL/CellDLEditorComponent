@@ -1319,10 +1319,10 @@ export class CellDLEditor {
                 this.#pathMaker = null
             }
         } else {
-            // Prevent any default browser action (e.g. navigating back)
-            event.preventDefault()
             const action = keycodeToEditorAction.get(keyName(event))
             if (action) {
+                // Prevent any default browser action (e.g. navigating back)
+                event.preventDefault()
                 this.#processEditorAction(action)
             }
         }
