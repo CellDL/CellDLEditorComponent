@@ -15,6 +15,8 @@
 @import "primeicons/primeicons.css";
 @import "./icons.css";
 @import "./editorVariables.css";
+/* Plugins keep their CSS with their sources */
+@import "../plugins/bondgraph/style.css";
 
 /* The shadow host: the only element of the editor that is in its host's DOM. A host
    sizes it as it did the editor's root element. */

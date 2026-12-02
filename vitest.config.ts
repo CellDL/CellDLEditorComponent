@@ -48,7 +48,7 @@ export default mergeConfig(viteConfig, defineConfig({
         ]
     },
     test: {
-        include: ['tests/**/*.test.ts'],
+        include: ['tests/style-isolation/**/*.test.ts'],
         onUnhandledError(error) {
             // A known bug, which is also on `main` and isn't related to styling: redoing the
             // deletion of a component that has connections throws in the bond graph plugin

@@ -60,7 +60,7 @@ export default vite.defineConfig({
     },
     plugins: [
         dts({
-            exclude: ['./app/**', './scripts/**', './tests/style-isolation/**', './vite.config.ts', './vite.lib.config.ts', './vitest.config.ts'],
+            exclude: ['./app/**', './scripts/**', './tests/**', './vite.config.ts', './vite.lib.config.ts', './vitest.config.ts'],
             insertTypesEntry: true
         }),
         tailwindcssPlugin(),

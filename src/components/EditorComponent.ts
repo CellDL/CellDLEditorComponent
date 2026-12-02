@@ -5,7 +5,9 @@ import { defineAsyncComponent, defineComponent, h, onBeforeUnmount, shallowRef }
 
 import type { EditorElement } from '#root/editorElement'
 
-import type { CellDLEditorCommand, EditorData, Theme } from './WrappedEditor.vue'
+import type { EditorStateData } from '#root/utils/editor-types'
+
+import type { CellDLEditorCommand, DiagramClickEvent, EditorData, Theme } from './WrappedEditor.vue'
 import type WrappedEditor from './WrappedEditor.vue'
 
 //==============================================================================
@@ -29,9 +31,10 @@ const EditorComponent = defineAsyncComponent(async () => {
         name: 'CellDLEditor',
         props: {
             editorCommand: Object as () => CellDLEditorCommand,
+            readOnly: Boolean,
             theme: String as () => Theme
         },
-        emits: ['editor-data', 'editor-ready', 'file-edited', 'editor-state'],
+        emits: ['editor-data', 'diagram-click', 'editor-state'],
         setup(props, { emit }) {
             const element = shallowRef<EditorElement|null>(null)
 
@@ -41,11 +44,11 @@ const EditorComponent = defineAsyncComponent(async () => {
             return () => h(EDITOR_ELEMENT_TAG, {
                 ref: element,
                 '.editorCommand': props.editorCommand,
+                '.readOnly': props.readOnly,
                 '.theme': props.theme,
                 'onEditor-data': (event: CustomEvent<[EditorData]>) => emit('editor-data', event.detail[0]),
-                'onEditor-ready': () => emit('editor-ready'),
-                'onFile-edited': () => emit('file-edited'),
-                'onEditor-state': (event: CustomEvent<[{ error: string }]>) => emit('editor-state', event.detail[0])
+                'onDiagram-click': (event: CustomEvent<[DiagramClickEvent]>) => emit('diagram-click', event.detail[0]),
+                'onEditor-state': (event: CustomEvent<[EditorStateData]>) => emit('editor-state', event.detail[0])
             })
         }
     }) as unknown as typeof WrappedEditor
