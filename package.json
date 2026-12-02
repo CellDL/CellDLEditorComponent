@@ -1,10 +1,25 @@
 {
     "name": "@celldl/editor",
-    "version": "0.20261109.0",
+    "version": "0.20261126.0",
     "author": {
         "name": "David Brooks",
         "email": "d.brooks@auckland.ac.nz"
     },
+    "contributors": [
+        {
+            "name": "Finbar Argus",
+            "email": "finbar.argus@auckland.ac.nz"
+        },
+        {
+            "name": "Jarrah Dowrick",
+            "email": "j.dowrick@auckland.ac.nz"
+        },
+        {
+            "name": "Claude (Anthropic)",
+            "url": "https://claude.ai",
+            "role": "AI Assistant"
+        }
+    ],
     "bugs": {
         "url": "https://github.com/CellDL/CellDLEditorComponent/issues"
     },
@@ -47,6 +62,7 @@
         "clean": "bun scripts/clean.js",
         "dev": "./scripts/install-bgrdf.sh && vite --config vite.config.ts app",
         "docs": "bunx typedoc",
+        "test": "./scripts/install-bgrdf.sh && bun test tests/unit",
         "format": "bunx --bun biome format --config-path ./biome.json --fix --max-diagnostics=none",
         "format:check": "bunx --bun biome format --config-path ./biome.json --max-diagnostics=none",
         "lint": "bunx --bun biome lint --config-path ./biome.json --fix --error-on-warnings --max-diagnostics=none",
@@ -81,16 +97,20 @@
     },
     "devDependencies": {
         "@biomejs/biome": "^2.3.11",
+        "@changesets/changelog-github": "^1.0.1",
+        "@changesets/cli": "^3.0.3",
         "@primeuix/themes": "^2.0.2",
         "@primevue/auto-import-resolver": "4.2.5",
         "@tailwindcss/postcss": "^4.1.18",
         "@tailwindcss/vite": "^4.1.18",
+        "@types/bun": "^1.4.5",
         "@types/node": "^26.2.0",
         "@types/rbush": "^4.0.0",
         "@types/svg-intersections": "^0.4.4",
         "@typescript/typescript6": "^6.0.2",
         "@vitejs/plugin-vue": "^6.0.8",
         "@vue/tsconfig": "^0.8.1",
+        "@xmldom/xmldom": "^0.9.12",
         "autoprefixer": "^10.5.4",
         "pug": "^3.0.3",
         "pug-plain-loader": "^1.1.0",
