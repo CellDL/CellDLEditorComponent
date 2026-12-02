@@ -59,6 +59,10 @@ export default mergeConfig(viteConfig, defineConfig({
             }
         },
         testTimeout: 60000,
+        // Run the test files one after the other. Otherwise, each file has its own page in
+        // the same browser, and in Firefox a page's mouse leaves it (`mouseleave`, with no
+        // related target) whenever another page's mouse moves, which hides tooltips.
+        fileParallelism: false,
         browser: {
             enabled: true,
             headless: true,
