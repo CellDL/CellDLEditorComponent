@@ -7,7 +7,7 @@ The tests run in real browsers (Chromium, Firefox and WebKit, the engine behind 
 ## Running the tests
 
 ```sh
-bun run test                                        # all browsers
+bun run test:isolation                                      # all browsers
 bunx vitest run --project chromium                  # one browser
 bunx vitest run tests/style-isolation/functionality.test.ts
 ```
