@@ -105,7 +105,8 @@ describe.each(PLACEMENTS)('placement: %s', (placement) => {
             await selectObject(mounted, OBJECT_ID)
             const menu = await openContextMenu(mounted, objectPosition(mounted, OBJECT_ID))
             const deleteItem = [...menu.querySelectorAll<HTMLElement>('.p-contextmenu-item-content')]
-                .find(item => item.textContent?.trim() === 'Delete')
+                // (An item also shows its keyboard shortcut, if it has one)
+                .find(item => item.querySelector('.p-contextmenu-item-label')?.textContent?.trim() === 'Delete')
             expect(deleteItem).toBeDefined()
             // biome-ignore lint/style/noNonNullAssertion: checked above
             await userEvent.click(locatorFor(deleteItem!))
