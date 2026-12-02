@@ -394,7 +394,12 @@ export async function mountInHost(hostName: HostName, options: MountOptions): Pr
                     style: 'flex: 1 1 auto; min-height: 0;',
                     theme: options.theme,
                     editorCommand: editorCommand.value,
-                    onEditorReady: () => resolveReady()
+                    // The component says that it is ready in its state
+                    onEditorState: (state: { ready?: boolean }) => {
+                        if (state.ready) {
+                            resolveReady()
+                        }
+                    }
                 })
                 : null
         ]
