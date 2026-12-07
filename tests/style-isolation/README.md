@@ -1,6 +1,6 @@
 # Style isolation tests
 
-These tests check that the component and the application hosting it don't affect each other's styles. They also check that changes made for style isolation don't change what the component looks like or does. OpenCOR has the same tests.
+These tests check that the component and the application hosting it don't affect each other's styles, and that the component works as a user expects whatever its host.
 
 The tests run in real browsers (Chromium, Firefox and WebKit, the engine behind Safari) using [Vitest Browser Mode](https://vitest.dev/guide/browser/), with Playwright as the browser driver. Real browsers are needed because only a browser computes the CSS cascade, CSS layers and shadow DOM styling.
 
@@ -8,8 +8,8 @@ The tests run in real browsers (Chromium, Firefox and WebKit, the engine behind 
 
 ```sh
 bun run test:isolation                                      # all browsers
-bunx vitest run --project chromium                  # one browser
-bunx vitest run tests/style-isolation/functionality.test.ts
+bun run test:isolation --project chromium                   # one browser
+bun run test:isolation tests/style-isolation/functionality.test.ts
 ```
 
 The first time, install the browsers with `bunx playwright install chromium firefox webkit`.
@@ -18,7 +18,7 @@ By default the tests use the component's source. To test the built library inste
 
 ```sh
 bun run build:lib
-CELLDL_TEST_DIST=1 bun run test
+CELLDL_TEST_DIST=1 bun run test:isolation
 ```
 
 ## What is tested
@@ -75,15 +75,24 @@ This file checks that the component still works as a user expects. It covers:
 
 ## Reference screenshots
 
-The reference screenshots in `__screenshots__/` show the component as it looks on `main`, in the reference host, in its document. Every host and placement is compared against them. So the screenshots must only be (re)recorded from `main`:
+The component must look the same in every host. So its screenshots in each host and placement are compared with its screenshots in the reference host, in the host's document.
 
-1. Check out `main` in a separate worktree, and copy this directory and `vitest.config.ts` into it.
-2. Run `bunx vitest run tests/style-isolation/parent-to-component.test.ts -t "tailwind-primevue.*document"` twice:
-   - the first run records the screenshots;
-   - the second run checks that they are stable.
-3. Copy the worktree's `tests/style-isolation/__screenshots__/` back to this directory.
+The reference screenshots are not kept in the repository. Each test run (`bun run test:isolation`, see `scripts/test-isolation.sh`) first records them, in `__screenshots__/`, from the code that is being tested, and then runs the tests. This means that:
+
+- the tests can be run on any platform (a browser renders text differently on each platform, so screenshots from one can't be used on another);
+- the screenshots are never out of date when the component's look is changed on purpose; and
+- the tests don't notice a change that affects the component in the same way in every host. They are about isolation, not about what the component should look like.
 
 When a screenshot doesn't match, the actual image and a diff image are saved in `.vitest/attachments/`.
+
+### Comparing with another version of the component
+
+To check that a change doesn't affect what the component looks like (as was done when the component was first rendered in its own shadow root), use reference screenshots that are recorded from the version to compare with, e.g. `main`:
+
+1. Check out that version in a separate worktree, and copy this directory and `vitest.config.ts` into it (and `package.json` and `bun.lock`, if that version doesn't have these tests' dependencies).
+2. In the worktree, record the reference screenshots with `bunx vitest run --update tests/style-isolation/parent-to-component.test.ts -t "tailwind-primevue.*document"`.
+3. Copy the worktree's `tests/style-isolation/__screenshots__/` to this directory.
+4. Run the tests with `CELLDL_TEST_KEEP_REFERENCES=1 bun run test:isolation`, so that those screenshots are used.
 
 ## Known leaks
 

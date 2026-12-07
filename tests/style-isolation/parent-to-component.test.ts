@@ -64,7 +64,8 @@ const STATES: Record<string, (mounted: MountedComponent) => Promise<void>> = {
 
 //==============================================================================
 
-// The reference host must come first, so that its screenshots are taken first
+// The reference host comes first. Its screenshots (in its document) are the reference
+// screenshots, which are recorded before the tests are run (see scripts/test-isolation.sh)
 
 const hostNames = HOSTS.map(host => host.name)
                        .sort((a, b) => (a === REFERENCE_HOST ? -1 : b === REFERENCE_HOST ? 1 : 0))

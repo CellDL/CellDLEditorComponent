@@ -68,8 +68,7 @@
         "lint": "bunx --bun biome lint --config-path ./biome.json --fix --error-on-warnings --max-diagnostics=none",
         "start": "cd app && bun run build:dev && vite preview",
         "version:new": "bun scripts/version.js",
-        "test:isolation": "./scripts/install-bgrdf.sh && vitest run",
-        "test:isolation:update": "./scripts/install-bgrdf.sh && vitest run --update"
+        "test:isolation": "./scripts/test-isolation.sh"
     },
     "dependencies": {
         "@atomic-ehr/ucum": "^0.2.5",
