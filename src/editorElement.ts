@@ -104,6 +104,29 @@ export class EditorElement extends VueEditorElement {
     }
 }
 
+//==============================================================================
+
+// The editor's props and events, as the editor's component declares them. The `CellDLEditor`
+// wrapper (see components/EditorComponent.ts) is built from these, so that a prop or an event
+// that is added to the editor is passed through by the wrapper without it having to be changed.
+
+type EditorOptions = {
+    props?: vue.ComponentPropsOptions
+    emits?: string[]|Record<string, unknown>
+}
+
+const editorOptions = WrappedEditor as unknown as EditorOptions
+
+export const EDITOR_PROPS: vue.ComponentPropsOptions = editorOptions.props ?? {}
+
+export const EDITOR_PROP_NAMES: string[] = Array.isArray(EDITOR_PROPS) ? EDITOR_PROPS : Object.keys(EDITOR_PROPS)
+
+export const EDITOR_EVENTS: string[] = Array.isArray(editorOptions.emits)
+    ? editorOptions.emits
+    : Object.keys(editorOptions.emits ?? {})
+
+//==============================================================================
+
 export function ensureEditorElement() {
     if (!customElements.get(EDITOR_ELEMENT_TAG)) {
         customElements.define(EDITOR_ELEMENT_TAG, EditorElement)
