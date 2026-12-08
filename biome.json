@@ -8,7 +8,15 @@
         }
     },
     "formatter": {
-        "includes": ["**/*.css", "**/*.html", "**/*.js", "**/*.json", "**/*.ts", "**/*.vue"],
+        "includes": [
+            "**/*.css",
+            "**/*.html",
+            "**/*.js",
+            "**/*.json",
+            "**/*.ts",
+            "**/*.vue",
+            "!!**/tests/style-isolation/hosts/vendor/**"
+        ],
         "indentWidth": 4,
         "indentStyle": "space",
         "lineWidth": 120
@@ -46,7 +54,8 @@
             "!**/components.d.ts",
             "!!**/app/dist/**",
             "!!**/dist/**",
-            "!!**/docs/**"
+            "!!**/docs/**",
+            "!!**/tests/style-isolation/hosts/vendor/**"
         ]
     },
     "overrides": [
