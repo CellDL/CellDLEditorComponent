@@ -3,6 +3,7 @@ import path from 'node:path'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig, mergeConfig } from 'vitest/config'
 
+import { PRIMEVUE_COMPONENTS } from './scripts/primevue.css.plugin.ts'
 import viteConfig from './vite.config.ts'
 
 // With `CELLDL_TEST_DIST=1` the built library (`bun run build:lib`) is tested, i.e.
@@ -27,23 +28,9 @@ export default mergeConfig(viteConfig, defineConfig({
         // optimise them, and reload the test, while it runs.
         include: [
             '@primeuix/themes/aura',
-            'primevue/accordion',
-            'primevue/accordioncontent',
-            'primevue/accordionheader',
-            'primevue/accordionpanel',
-            'primevue/button',
-            'primevue/checkbox',
             'primevue/config',
-            'primevue/contextmenu',
-            'primevue/divider',
-            'primevue/floatlabel',
-            'primevue/inputtext',
-            'primevue/message',
-            'primevue/radiobutton',
-            'primevue/scrollpanel',
-            'primevue/select',
-            'primevue/slider',
-            'primevue/toolbar',
+            // The PrimeVue components that the editor uses
+            ...PRIMEVUE_COMPONENTS.map((component) => `primevue/${component}`),
             'vue-tippy'
         ]
     },

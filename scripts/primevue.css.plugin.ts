@@ -24,7 +24,7 @@ import { toShadowCss } from './shadow.css.plugin.ts'
 //
 // This is the same approach as OpenCOR's (its scripts/primevue.css.plugin.ts).
 
-const PRIMEVUE_COMPONENTS = [
+export const PRIMEVUE_COMPONENTS = [
     'accordion',
     'accordioncontent',
     'accordionheader',
