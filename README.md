@@ -117,6 +117,17 @@ This means that:
 
 The editor can itself be used in an application's shadow root.
 
+### Keyboard focus
+
+By default, the editor shows no outline when its canvas has the keyboard focus. If your application shows focus outlines, it can give the editor's canvas one with two CSS variables, set on the editor or on any element that contains it:
+
+```css
+.my-editor-container {
+  --celldl-editor-focus-outline: 2px solid royalblue;
+  --celldl-editor-focus-outline-offset: 2px;
+}
+```
+
 ## index.html
 
 The `Content-Security-Policy` **must** allow `data:` connections and Wasm to be evaluated, for instance:

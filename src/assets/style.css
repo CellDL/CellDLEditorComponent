@@ -58,6 +58,16 @@
     outline: none !important;
 }
 
+/* A host that shows focus outlines (e.g. OpenCOR) can't reach into the editor's shadow
+   root to give it one. So such a host can set the outline of the editor's canvas, which
+   is what gets the keyboard focus, through CSS variables, which the editor's shadow
+   root inherits from the host. Without them, there is no outline, as above. */
+
+.celldl-editor .svg-container:focus-visible {
+    outline: var(--celldl-editor-focus-outline, none) !important;
+    outline-offset: var(--celldl-editor-focus-outline-offset, 0px) !important;
+}
+
 .celldl-editor .p-component {
     transition: none !important;
 }
