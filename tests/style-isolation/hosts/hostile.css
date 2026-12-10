@@ -15,3 +15,9 @@ span { text-transform: uppercase; }
 .p-component { font-family: serif; transition: none !important; }
 .p-card { background: cyan; }
 :root { --p-primary-color: #f0f; --p-content-background: #ff0; --editor-border-color: #0f0; }
+
+/* Right-to-left text, which the component would inherit. This is set on the element that
+   contains the component, rather than on the page, so that the component stays where it
+   is in the page (where it is affects, for instance, where its tooltips are shown). */
+
+.test-host-wrapper { direction: rtl; }

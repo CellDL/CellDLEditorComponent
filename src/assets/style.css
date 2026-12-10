@@ -34,6 +34,10 @@
 @layer celldl-reset {
     .celldl-editor {
         all: initial;
+        /* `all` doesn't reset `direction`, which is inherited (also into a shadow root).
+           So, in a host that is right-to-left, the editor would otherwise be laid out
+           right-to-left too (e.g. its toolbar's buttons would be in the reverse order). */
+        direction: ltr;
     }
 }
 
