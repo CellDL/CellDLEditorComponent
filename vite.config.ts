@@ -19,6 +19,11 @@ const _dirname = path.dirname(url.fileURLToPath(import.meta.url))
 
 export default vite.defineConfig({
     base: 'https://celldl.github.io/CellDLEditor/',
+    define: {
+        // The app is built with the editor's source,
+        // so they use the same PrimeVue modules (see src/editorElement.ts).
+        __CELLDL_EDITOR_OWN_PRIMEVUE__: JSON.stringify(false)
+    },
     build: {
         chunkSizeWarningLimit: 2048,
         rollupOptions: {

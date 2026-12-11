@@ -14,12 +14,15 @@ bun run test:isolation tests/style-isolation/functionality.test.ts
 
 The first time, install the browsers with `bunx playwright install chromium firefox webkit`.
 
-By default the tests use the component's source. To test the built library instead, i.e. what a host gets from the package (with its own bundled copy of PrimeVue):
+The tests use the built library, i.e. what a host gets from the package, in which the component has its own copy of PrimeVue. `bun run test:isolation` builds it first. (If you run `bunx vitest run` yourself, run `bun run build:lib` first.)
+
+To test the component's source instead, which is quicker when working on the component:
 
 ```sh
-bun run build:lib
-CELLDL_TEST_DIST=1 bun run test:isolation
+CELLDL_TEST_SOURCE=1 bun run test:isolation
 ```
+
+The component's source uses the same PrimeVue modules as the test page, as it does in an application that is built with it (e.g. the app in `app/`). PrimeVue then writes the base styles of the component's PrimeVue components into the document's head, so the `element styles` and `head styles` checks (see below) are skipped.
 
 ## What is tested
 
@@ -90,7 +93,7 @@ When a screenshot doesn't match, the actual image and a diff image are saved in 
 To check that a change doesn't affect what the component looks like (as was done when the component was first rendered in its own shadow root), use reference screenshots that are recorded from the version to compare with, e.g. `main`:
 
 1. Check out that version in a separate worktree, and copy this directory and `vitest.config.ts` into it (and `package.json` and `bun.lock`, if that version doesn't have these tests' dependencies).
-2. In the worktree, record the reference screenshots with `bunx vitest run --update tests/style-isolation/parent-to-component.test.ts -t "tailwind-primevue.*document"`.
+2. In the worktree, record the reference screenshots, from that version's source, with `CELLDL_TEST_SOURCE=1 bunx vitest run --update tests/style-isolation/parent-to-component.test.ts -t "tailwind-primevue.*document"`.
 3. Copy the worktree's `tests/style-isolation/__screenshots__/` to this directory.
 4. Run the tests with `CELLDL_TEST_KEEP_REFERENCES=1 bun run test:isolation`, so that those screenshots are used.
 

@@ -19,6 +19,11 @@ import {
 const _dirname = path.dirname(url.fileURLToPath(import.meta.url))
 
 export default vite.defineConfig({
+    define: {
+        // The library bundles PrimeVue,
+        // so the editor has its own copy of it (see src/editorElement.ts).
+        __CELLDL_EDITOR_OWN_PRIMEVUE__: JSON.stringify(true)
+    },
     build: {
         lib: {
             entry: './src/index.ts',

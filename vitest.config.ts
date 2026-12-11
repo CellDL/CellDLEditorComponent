@@ -6,11 +6,13 @@ import { defineConfig, mergeConfig } from 'vitest/config'
 import { PRIMEVUE_COMPONENTS } from './scripts/primevue.css.plugin.ts'
 import viteConfig from './vite.config.ts'
 
-// With `CELLDL_TEST_DIST=1` the built library (`bun run build:lib`) is tested, i.e.
-// what a host gets from the package (e.g. with its own bundled copy of PrimeVue),
-// rather than the library's source.
+// The built library (`bun run build:lib`) is tested, i.e. what a host gets from the
+// package, in which the editor has its own copy of PrimeVue. With `CELLDL_TEST_SOURCE=1`
+// the library's source is tested instead. The editor then uses the same PrimeVue modules
+// as the test page, as it does in an application that is built with its source, so
+// PrimeVue's styles are not isolated (see src/editorElement.ts and the tests' README).
 
-const testDist = !!process.env.CELLDL_TEST_DIST
+const testDist = !process.env.CELLDL_TEST_SOURCE
 
 // Tests run in real browsers (Vitest Browser Mode, with Playwright as the browser
 // provider), since only a browser computes the CSS cascade, layers, and shadow DOM
@@ -18,6 +20,10 @@ const testDist = !!process.env.CELLDL_TEST_DIST
 
 export default mergeConfig(viteConfig, defineConfig({
     base: '/',
+    define: {
+        // Whether the built library is tested (see above).
+        __CELLDL_TEST_DIST__: JSON.stringify(testDist)
+    },
     resolve: {
         alias: testDist
             ? [{ find: /^#root\/index$/, replacement: path.resolve(import.meta.dirname, 'dist/CellDLEditor.es.js') }]

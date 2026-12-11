@@ -18,7 +18,7 @@ limitations under the License.
 
 ******************************************************************************/
 
-import primeVueConfig from 'primevue/config'
+import { defaultOptions as primeVueDefaultOptions } from 'primevue/config'
 import * as vue from 'vue'
 import vueTippy from 'vue-tippy'
 
@@ -51,26 +51,17 @@ export const EDITOR_ELEMENT_TAG = 'celldl-editor-element'
 // styles. The styles are generated at build time, and are put into the editor's
 // shadow root (see scripts/primevue.css.plugin.ts and WrappedEditor.vue).
 //
-// This only affects the copy of PrimeVue that is bundled with the editor, not a
-// host's own copy.
+// This is only done when the editor has its own copy of PrimeVue, i.e. in the library,
+// which bundles PrimeVue (see vite.lib.config.ts). When the editor is built from its
+// source as part of an application (e.g. the app in `app/`), it uses the same PrimeVue
+// modules as the application. The style modules are then the application's too, so
+// they are left alone, and PrimeVue writes the base styles of the editor's components
+// into the document's head, where an application that uses PrimeVue has them anyway.
 
-for (const primeVueStyle of primeVueStyles) {
-    primeVueStyle.css = undefined
-}
-
-// In development mode, warn if PrimeVue writes styles into the document's head: a
-// PrimeVue component is used for which no styles are generated
-
-if (import.meta.env.DEV) {
-    new MutationObserver((mutations: MutationRecord[]) => {
-        for (const mutation of mutations) {
-            for (const node of mutation.addedNodes) {
-                if (node instanceof HTMLStyleElement && node.hasAttribute('data-primevue-style-id')) {
-                    console.warn(`CellDL Editor: PrimeVue wrote styles (${node.getAttribute('data-primevue-style-id')}) into the document's head. If the component is the editor's, add it to PRIMEVUE_COMPONENTS in scripts/primevue.css.plugin.ts.`)
-                }
-            }
-        }
-    }).observe(document.head, { childList: true })
+if (__CELLDL_EDITOR_OWN_PRIMEVUE__) {
+    for (const primeVueStyle of primeVueStyles) {
+        primeVueStyle.css = undefined
+    }
 }
 
 //==============================================================================
@@ -78,9 +69,19 @@ if (import.meta.env.DEV) {
 const VueEditorElement = vue.defineCustomElement(WrappedEditor, {
     shadowRoot: true,
     configureApp: (app: vue.App) => {
-        app.use(primeVueConfig as unknown as vue.Plugin, {
-            theme: 'none'
-        })
+        // PrimeVue's plugin isn't installed (with `app.use()`). Installing it changes
+        // state that PrimeVue keeps for all the Vue apps that use the same PrimeVue
+        // modules: it stops the theme watchers of the app that installed it before, and
+        // it sets the theme that PrimeVue's style modules use. That would break the
+        // theme of an application that is built with the editor's source (see above).
+        // The editor's PrimeVue components only need the plugin's configuration, with
+        // no theme, so that is what they are given.
+
+        const globalProperties = app.config.globalProperties as Record<string, unknown>
+        globalProperties.$primevue = {
+            config: vue.reactive({ ...primeVueDefaultOptions, theme: 'none' })
+        }
+
         app.use(vueTippy)
     }
 })

@@ -6,6 +6,9 @@
 # host. So the reference host's screenshots are recorded first, from the code that is
 # being tested, and then all the tests are run. Any arguments are passed to Vitest.
 #
+# The built library is tested, so it is built first. With `CELLDL_TEST_SOURCE=1` the
+# library's source is tested instead (see vitest.config.ts).
+#
 # With `CELLDL_TEST_KEEP_REFERENCES=1` the reference screenshots aren't recorded, i.e.
 # the ones in tests/style-isolation/__screenshots__ are used (e.g. ones recorded from
 # another version of the component, to compare this version with it).
@@ -13,6 +16,12 @@
 set -e
 
 ./scripts/install-bgrdf.sh
+
+if [ -z "$CELLDL_TEST_SOURCE" ]; then
+    echo "Building the library..."
+
+    vite build --config vite.lib.config.ts
+fi
 
 if [ -z "$CELLDL_TEST_KEEP_REFERENCES" ]; then
     # Only record the screenshots of the browsers that are tested (`--project`). Other

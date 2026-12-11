@@ -37,6 +37,17 @@ import {
 const hostNames = [...HOSTS].sort((a, b) => Number(a.usesPrimeVue ?? false) - Number(b.usesPrimeVue ?? false))
                             .map(host => host.name)
 
+// Whether the built library is tested, rather than the component's source (see vitest.config.ts)
+
+declare const __CELLDL_TEST_DIST__: boolean
+
+// When the component's source is tested, the component uses the same PrimeVue modules as
+// the test page (see src/editorElement.ts). PrimeVue then writes the base styles of the
+// component's PrimeVue components into the document's head, as it does in an application
+// that is built with the component's source, so these checks can't be made
+
+const SOURCE_BUILD_UNCHECKED: SnapshotCheck[] = ['element styles', 'head styles']
+
 describe.each(hostNames)('host: %s', (hostName) => {
     describe.each(PLACEMENTS)('placement: %s', (placement) => {
         describe.each(THEMES)('theme: %s', (theme) => {
@@ -52,6 +63,10 @@ describe.each(hostNames)('host: %s', (hostName) => {
             afterAll(() => mounted?.unmount())
 
             for (const check of Object.keys(SNAPSHOT_CHECKS) as SnapshotCheck[]) {
+                if (!__CELLDL_TEST_DIST__ && SOURCE_BUILD_UNCHECKED.includes(check)) {
+                    test.skip(`${check} (the component's source shares PrimeVue with the page)`)
+                    continue
+                }
                 if (check === 'head styles' && getHost(hostName).usesPrimeVue) {
                     // The host's own PrimeVue writes its styles into the document's head
                     // while the component is mounted

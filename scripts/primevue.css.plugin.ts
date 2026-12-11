@@ -19,8 +19,9 @@ import { toShadowCss } from './shadow.css.plugin.ts'
 //
 // The CSS is generated for the PrimeVue components the editor uses, and for the
 // components and directives they use themselves, found by following their imports.
-// A newly used PrimeVue component must be added to PRIMEVUE_COMPONENTS (there is a
-// warning in development mode, see src/editorElement.ts).
+// A newly used PrimeVue component must be added to PRIMEVUE_COMPONENTS. If one is
+// missing, the style isolation tests fail: the component has no styles in the editor,
+// and the library's PrimeVue writes them into the document's head.
 //
 // This is the same approach as OpenCOR's (its scripts/primevue.css.plugin.ts).
 
