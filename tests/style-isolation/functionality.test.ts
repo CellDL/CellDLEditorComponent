@@ -31,6 +31,8 @@ import {
 //==============================================================================
 
 const OBJECT_ID = 'ID-00000001'
+const OTHER_OBJECT_ID = 'ID-00000004'
+const REMAINING_OBJECT_ID = 'ID-00000003'
 
 const COMPONENT_SELECTOR = '.celldl-Component'
 
@@ -112,6 +114,26 @@ describe.each(PLACEMENTS)('placement: %s', (placement) => {
             await userEvent.click(locatorFor(deleteItem!))
             await waitFor(() => componentCount(mounted) === count - 1, 'the object to be deleted')
             expect(mounted.queryDiagram(`[id="${OBJECT_ID}"]`)).toBeNull()
+        })
+
+        test('a shortcut used while the context menu has the focus acts once', async () => {
+            // The context menu is within the component, so a key pressed in it reaches both
+            // the menu, which runs its items' shortcuts, and the component's root element
+            const mounted = await mount()
+            const count = componentCount(mounted)
+            // Two edits, so that undoing twice can be told from undoing once
+            await selectObject(mounted, OBJECT_ID)
+            await userEvent.keyboard('{Backspace}')
+            await waitFor(() => componentCount(mounted) === count - 1, 'the first object to be deleted')
+            await selectObject(mounted, OTHER_OBJECT_ID)
+            await userEvent.keyboard('{Backspace}')
+            await waitFor(() => componentCount(mounted) === count - 2, 'the second object to be deleted')
+
+            // (PrimeVue gives the menu the focus when it is shown)
+            await openContextMenu(mounted, objectPosition(mounted, REMAINING_OBJECT_ID))
+            await pressUndoRedo(false)
+            await settle(5)
+            expect(componentCount(mounted)).toBe(count - 1)
         })
 
         test('the context menu and a dropdown stay open when clicked on', async () => {

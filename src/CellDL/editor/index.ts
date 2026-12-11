@@ -22,7 +22,7 @@ limitations under the License.
 import * as vue from 'vue'
 import { useTippy } from "vue-tippy"
 
-import { overlayContainerFor } from '#root/utils/overlays'
+import { OVERLAY_CONTAINER_CLASS, overlayContainerFor } from '#root/utils/overlays'
 
 // Only used inside each editor's shadow root, where diagram content is styled via `:host` rules
 import svgContentCss from '#root/assets/svgContent.css?inline'
@@ -112,6 +112,14 @@ function fromEditableElement(event: KeyboardEvent): boolean {
          || target instanceof HTMLInputElement
          || target instanceof HTMLTextAreaElement
          || target instanceof HTMLSelectElement)
+}
+
+// Is a key event from one of the editor's overlays (the context menu, a dropdown)?
+
+function fromOverlay(event: KeyboardEvent): boolean {
+    return event.composedPath().some((node) => {
+        return node instanceof Element && node.classList.contains(OVERLAY_CONTAINER_CLASS)
+    })
 }
 
 //==============================================================================
@@ -322,13 +330,18 @@ export class CellDLEditor {
         // Browsers don't always move focus out of an element when it's hidden (e.g. with
         // `display: none` when switching tabs), so also check the editor is visible.
         const visible = () => editorRoot.checkVisibility({ visibilityProperty: true })
+        // The editor's overlays are within its root element (see utils/overlays.ts), but
+        // they handle their keys themselves, as they did when they were in the document's
+        // body: the context menu runs its items' shortcuts (see EditorContextMenu.vue), and
+        // a dropdown is navigated with the keyboard. So their keys are not for the diagram
+        // (otherwise a shortcut used while the context menu has the focus would act twice).
         editorRoot.addEventListener('keydown', (event: KeyboardEvent) => {
-            if (visible()) {
+            if (visible() && !fromOverlay(event)) {
                 this.#keyDownEvent(event)
             }
         }, { signal })
         editorRoot.addEventListener('keyup', (event: KeyboardEvent) => {
-            if (visible()) {
+            if (visible() && !fromOverlay(event)) {
                 this.#keyUpEvent(event)
             }
         }, { signal })
