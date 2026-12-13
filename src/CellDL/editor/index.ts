@@ -500,6 +500,7 @@ export class CellDLEditor {
      * Let the host know that the diagram has been modified.
      */
     diagramModified(modified: boolean) {
+        this.#locationShading.redraw()
         if (this.#editorStatus.diagramModified !== modified) {
             this.#editorStatus.diagramModified = modified
             this.#sendStatus()
@@ -1338,7 +1339,6 @@ export class CellDLEditor {
                 event.preventDefault()
                 this.#processEditorAction(action)
             }
-            this.#locationShading.redraw()
         }
     }
 

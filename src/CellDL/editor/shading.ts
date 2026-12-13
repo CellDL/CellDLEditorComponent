@@ -64,7 +64,6 @@ export class LocationShading {
 
     constructor(editor: CellDLEditor) {
         this.#editor = editor
-        editor.events.addEventListener('file-edited', () => this.redraw())
     }
 
     show(enabled: boolean) {
