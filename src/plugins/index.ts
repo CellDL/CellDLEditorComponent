@@ -36,12 +36,12 @@ import type {
     CellDLObject
 } from '#editor/celldlObjects'
 import { CELLDL_CLASS_MAP } from '#editor/celldlObjects'
-import type { ElementLocation } from '#editor/geometry/regions'
 import type {
     ComponentLibrary,
     LibraryComponentTemplate,
     ObjectTemplate,
 } from '#editor/components'
+import type { ElementLocation } from '#editor/geometry/regions'
 
 import type {
     EditorToolButton,

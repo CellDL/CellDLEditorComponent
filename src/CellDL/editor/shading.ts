@@ -1,28 +1,11 @@
-/******************************************************************************
-
-CellDL Editor
-
-Copyright (c) 2022 - 2026 David Brooks
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-
-******************************************************************************/
+//==============================================================================
+//==============================================================================
 
 import { CELLDL_STYLE_CLASS, type CellDLConnectedObject } from '#editor/celldlObjects'
 import type { CellDLDiagram } from '#editor/diagram'
 import {
     connectRegions,
-    type LayoutBond,
+    type LayoutConnection,
     type LayoutNode,
     rectangularRegions,
     regionGrid,
@@ -98,7 +81,7 @@ export class LocationShading {
         }
     }
 
-    #layout(diagram: CellDLDiagram): { nodes: LayoutNode[], bonds: LayoutBond[] } {
+    #layout(diagram: CellDLDiagram): { nodes: LayoutNode[], connections: LayoutConnection[] } {
         const neighbours: Map<string, string[]> = new Map()
         const nodes: LayoutNode[] = []
         for (const element of diagram.svgDiagram.querySelectorAll(`g.${CELLDL_STYLE_CLASS.Component}`)) {
@@ -116,8 +99,8 @@ export class LocationShading {
         for (const node of nodes) {
             node.labels = labels.get(node.id) || []
         }
-        const bonds = [...neighbours].flatMap(([a, bs]) => bs.filter((b) => a < b && neighbours.has(b)).map((b) => ({ a, b })))
-        return { nodes, bonds }
+        const connections = [...neighbours].flatMap(([a, bs]) => bs.filter((b) => a < b && neighbours.has(b)).map((b) => ({ a, b })))
+        return { nodes, connections }
     }
 
     #draw() {
@@ -126,17 +109,17 @@ export class LocationShading {
         if (!this.#enabled || !diagram?.svgDiagram) {
             return
         }
-        const { nodes, bonds } = this.#layout(diagram)
+        const { nodes, connections } = this.#layout(diagram)
         const locations = sortedLabels(nodes)
         if (locations.length === 0) {
             return
         }
         const shading = svgElement('g', { class: LOCATION_SHADING_CLASS, 'pointer-events': 'none' })
-        const { sigma, bondLength } = regionScales(nodes, bonds)
+        const { sigma, length } = regionScales(nodes, connections)
         const colour = (index: number) => SHADING_COLOURS[index % SHADING_COLOURS.length] as string
 
         // Rectangles when the regions can be drawn so, else free-form
-        const rects = rectangularRegions(nodes, 0.3 * bondLength)
+        const rects = rectangularRegions(nodes, 0.3 * length)
         if (rects) {
             locations.forEach((location, index) => {
                 // biome-ignore lint/style/noNonNullAssertion: every location has a rectangle
@@ -148,7 +131,7 @@ export class LocationShading {
                 shading.append(labelElement(location, r.x0 + 8, r.y0 + 22, colour(index), 'start'))
             })
         } else {
-            const grid = regionGrid(nodes, bonds, sigma, sigma / 4)
+            const grid = regionGrid(nodes, connections, sigma, sigma / 4)
             connectRegions(grid)
             locations.forEach((location, index) => {
                 const d = regionLoops(grid, location)

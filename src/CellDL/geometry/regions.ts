@@ -1,22 +1,6 @@
-/******************************************************************************
+//==============================================================================
+//==============================================================================
 
-CellDL Editor
-
-Copyright (c) 2022 - 2026 David Brooks
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-
-******************************************************************************/
 /** biome-ignore-all lint/style/noNonNullAssertion: indices are within the grid and the nodes */
 
 // The regions of a diagram's locations. A node's labels are its locations: one, several
@@ -28,7 +12,7 @@ limitations under the License.
 
 export interface ElementLocation {
     location?: string
-    joins?: boolean         // a step, in the locations of the elements it is bonded to
+    joins?: boolean         // a step, in the locations of the elements it is connected to
 }
 
 export interface LayoutNode {
@@ -40,7 +24,7 @@ export interface LayoutNode {
     labels: string[]
 }
 
-export interface LayoutBond {
+export interface LayoutConnection {
     a: string
     b: string
 }
@@ -74,16 +58,16 @@ const NEIGHBOURS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const
 
 /**
  * The labels of each element: its own location, or, for a step, the locations of the
- * located elements it is bonded to (through unlocated ones) and failing them its own.
+ * located elements it is connected to (through unlocated ones) and failing them its own.
  */
 export function shadedLocations(locations: Map<string, ElementLocation>,
-                                bonds: Map<string, string[]>): Map<string, string[]> {
+                                connections: Map<string, string[]>): Map<string, string[]> {
     const located = (id: string) => {
         const element = locations.get(id)
         return element?.location !== undefined && !element.joins ? element.location : undefined
     }
     const shaded: Map<string, string[]> = new Map()
-    for (const id of new Set([...locations.keys(), ...bonds.keys()])) {
+    for (const id of new Set([...locations.keys(), ...connections.keys()])) {
         const element = locations.get(id)
         if (!element?.joins) {
             shaded.set(id, element?.location !== undefined ? [element.location] : [])
@@ -93,7 +77,7 @@ export function shadedLocations(locations: Map<string, ElementLocation>,
         const seen = new Set([id])
         const queue = [id]
         for (const current of queue) {
-            for (const next of bonds.get(current) || []) {
+            for (const next of connections.get(current) || []) {
                 if (seen.has(next)) {
                     continue
                 }
@@ -124,22 +108,22 @@ export function sortedLabels(nodes: LayoutNode[]): string[] {
     return [...new Set(nodes.flatMap(n => n.labels))].sort()
 }
 
-/** The nodes' spacing (the density's width) and their bonds' natural length. */
-export function regionScales(nodes: LayoutNode[], bonds: LayoutBond[]): { sigma: number, bondLength: number } {
+/** The nodes' spacing (the density's width) and their connections' natural length. */
+export function regionScales(nodes: LayoutNode[], connections: LayoutConnection[]): { sigma: number, length: number } {
     const nearest = nodes.map((n, i) => Math.min(...nodes.filter((_, j) => j !== i)
                                                          .map(m => Math.hypot(m.x - n.x, m.y - n.y))))
     const sigma = median(nearest.filter(Number.isFinite)) || 50
     const byId = new Map(nodes.map(n => [n.id, n]))
-    const lengths = bonds.map(b => [byId.get(b.a), byId.get(b.b)])
+    const lengths = connections.map(b => [byId.get(b.a), byId.get(b.b)])
                          .filter(([a, c]) => a && c).map(([a, c]) => Math.hypot(c!.x - a!.x, c!.y - a!.y))
-    return { sigma, bondLength: Math.min(3 * sigma, Math.max(sigma, median(lengths) || sigma)) }
+    return { sigma, length: Math.min(3 * sigma, Math.max(sigma, median(lengths) || sigma)) }
 }
 
 // A node's density point, or, for a step, one per label displaced towards that label's nodes
-function regionPoints(nodes: LayoutNode[], bonds: LayoutBond[], offset: number): (Point2 & { label: string })[] {
+function regionPoints(nodes: LayoutNode[], connections: LayoutConnection[], offset: number): (Point2 & { label: string })[] {
     const byId = new Map(nodes.map(n => [n.id, n]))
     const neighbours = new Map<string, LayoutNode[]>()
-    for (const b of bonds) {
+    for (const b of connections) {
         const a = byId.get(b.a), c = byId.get(b.b)
         if (!a || !c) continue
         neighbours.set(a.id, [...(neighbours.get(a.id) ?? []), c])
@@ -175,7 +159,7 @@ function regionPoints(nodes: LayoutNode[], bonds: LayoutBond[], offset: number):
 
 //==============================================================================
 
-export function regionGrid(nodes: LayoutNode[], bonds: LayoutBond[], sigma: number, cell: number): RegionGrid {
+export function regionGrid(nodes: LayoutNode[], connections: LayoutConnection[], sigma: number, cell: number): RegionGrid {
     const labels = sortedLabels(nodes)
     const minX = Math.min(...nodes.map(n => n.x - n.w / 2)) - sigma
     const maxX = Math.max(...nodes.map(n => n.x + n.w / 2)) + sigma
@@ -192,7 +176,7 @@ export function regionGrid(nodes: LayoutNode[], bonds: LayoutBond[], sigma: numb
     const density = labels.map(() => new Float32Array(size))
     const reach = Math.ceil(3 * sigma / cell)
     const twoSigma2 = 2 * sigma * sigma
-    for (const p of regionPoints(nodes, bonds, 0.6 * sigma)) {
+    for (const p of regionPoints(nodes, connections, 0.6 * sigma)) {
         const f = density[labels.indexOf(p.label)]!
         const ci = Math.round((p.x - minX) / cell), cj = Math.round((p.y - minY) / cell)
         for (let j = Math.max(0, cj - reach); j <= Math.min(rows - 1, cj + reach); j++) {
