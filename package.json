@@ -1,10 +1,25 @@
 {
     "name": "@celldl/editor",
-    "version": "0.20261109.0",
+    "version": "0.20261126.0",
     "author": {
         "name": "David Brooks",
         "email": "d.brooks@auckland.ac.nz"
     },
+    "contributors": [
+        {
+            "name": "Finbar Argus",
+            "email": "finbar.argus@auckland.ac.nz"
+        },
+        {
+            "name": "Jarrah Dowrick",
+            "email": "j.dowrick@auckland.ac.nz"
+        },
+        {
+            "name": "Claude (Anthropic)",
+            "url": "https://claude.ai",
+            "role": "AI Assistant"
+        }
+    ],
     "bugs": {
         "url": "https://github.com/CellDL/CellDLEditorComponent/issues"
     },
@@ -82,6 +97,8 @@
     },
     "devDependencies": {
         "@biomejs/biome": "^2.3.11",
+        "@changesets/changelog-github": "^1.0.1",
+        "@changesets/cli": "^3.0.3",
         "@primeuix/themes": "^2.0.2",
         "@primevue/auto-import-resolver": "4.2.5",
         "@tailwindcss/postcss": "^4.1.18",
