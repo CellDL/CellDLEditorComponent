@@ -75,9 +75,11 @@ import {
 
 //==============================================================================
 
-// Our CSS (./style.css) is used by the editor's tooltips, which are in the editor's shadow
-// root, so it is imported by the editor's stylesheet (see assets/style.css), not here,
-// where it would be put into the document's head
+// Our CSS is used by the editor's tooltips, which are in the editor's shadow root, so
+// we give it to the editor (see `styleSheet` below), which puts it there. (A plain
+// `import './style.css'` would put it into the document's head.)
+
+import styleSheet from './style.css?inline'
 
 import './bgrdf'    // Run set up code
 import { BGF_ONTOLOGY_URI, bgRdfStatements } from './bgrdf'
@@ -325,6 +327,7 @@ const TRANSFORM_NODE_PROMPT = 'Ratio'
 
 export class BondgraphPlugin implements PluginInterface {
     readonly id: string = PLUGIN_ID
+    readonly styleSheet: string = styleSheet
 
     #baseComponents: Map<string, BGBaseComponent> = new Map()                       // Indexed by component.type
     #baseComponentToElementTemplates: Map<string, ElementTemplate[]> = new Map()    // Indexed by component.type

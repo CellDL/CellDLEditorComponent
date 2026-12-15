@@ -112,7 +112,8 @@ export function shadowCssPlugin(): Plugin {
         name: 'celldl-editor-shadow-css',
         transform(code, id) {
             if (!CSS_REGEX.test(id)
-             || !(inEditorDir(id, 'assets') || inEditorDir(id, 'components') || DEPENDENCY_CSS_REGEX.test(id))) {
+             || !(inEditorDir(id, 'assets') || inEditorDir(id, 'components') || inEditorDir(id, 'plugins')
+               || DEPENDENCY_CSS_REGEX.test(id))) {
                 return null
             }
             return {

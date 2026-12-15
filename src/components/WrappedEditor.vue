@@ -152,8 +152,10 @@ function createStyleElement(css: string, name: string): HTMLStyleElement {
     return style
 }
 
+const editorStyleElement = createStyleElement(editorCss, 'editor')
+
 if (shadowRoot) {
-    shadowRoot.prepend(createStyleElement(editorCss, 'editor'))
+    shadowRoot.prepend(editorStyleElement)
     vue.onMounted(() => {
         shadowRoot.append(createStyleElement(primeVueCss, 'primevue'))
     })
@@ -167,6 +169,17 @@ componentLibraryPlugin.registerPlugin(new BondgraphPlugin())
 componentLibraryPlugin.registerPlugin(new DrawingPlugin())
 
 // WIP componentLibraryPlugin.registerPlugin(new ElectricalPlugin())
+
+// Put our plugins' styles into our shadow root, after our own styles
+
+if (shadowRoot) {
+    let lastStyleElement = editorStyleElement
+    for (const [id, css] of componentLibraryPlugin.styleSheets()) {
+        const styleElement = createStyleElement(css, `plugin-${id}`)
+        lastStyleElement.after(styleElement)
+        lastStyleElement = styleElement
+    }
+}
 
 //==============================================================================
 //==============================================================================
