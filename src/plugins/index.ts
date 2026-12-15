@@ -71,6 +71,12 @@ export interface PluginInterface {
     componentLibrary: ComponentLibrary
 
     /**
+     * CSS for the HTML that the plugin gives the editor to show (e.g. in a tooltip).
+     * The editor puts it into its shadow root when the plugin is registered.
+     */
+    styleSheet?: string
+
+    /**
      * Get CSS style definitions for the plugin.
      */
     styleRules: () => string
@@ -241,6 +247,19 @@ export class ComponentLibraryPlugin {
             this.#componentLibraries.push(plugin.componentLibrary)
             this.#registeredPlugins.set(plugin.id, plugin)
         }
+    }
+
+    /**
+     * Get the stylesheets of the registered plugins that have one, by plugin id.
+     */
+    styleSheets(): Map<string, string> {
+        const styleSheets: Map<string, string> = new Map()
+        for (const [id, plugin] of this.#registeredPlugins) {
+            if (plugin.styleSheet) {
+                styleSheets.set(id, plugin.styleSheet)
+            }
+        }
+        return styleSheets
     }
 
     getSelectedTemplate(): LibraryComponentTemplate|undefined {
