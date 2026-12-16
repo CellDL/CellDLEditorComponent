@@ -5,8 +5,6 @@ import * as vue from 'vue';
 
 import packageJson from '../../../package.json' with { type: 'json' };
 
-import { electronApi } from './electronApi.ts';
-
 const VERSION_CHECK_INTERVAL = 5    // minutes
 
 const { version: currentVersion } = packageJson;
@@ -23,12 +21,6 @@ interface IVersionInfo {
 }
 
 const checkForUpdates = async (): Promise<boolean> => {
-  // Make sure that we are not running the desktop version of the editor.
-
-  if (electronApi) {
-    return false;
-  }
-
   // Get the latest version information from the server and compare it with the current version.
 
   try {
@@ -92,12 +84,6 @@ const isNewerVersion = (versionA: string, versionB: string): boolean => {
 let checkInterval: number | null = null;
 
 const startCheck = (): void => {
-  // Make sure that we are not running the desktop version of the editor.
-
-  if (electronApi) {
-    return;
-  }
-
   // Check immediately on start.
 
   checkForUpdates();
